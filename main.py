@@ -26,8 +26,10 @@ def get_package_info(package_id):
     packages = load_packages_data()
     
     for package in packages:
-        # Match the packageId from the URL with the "packageId" field in the JSON
-        if package.get("packageId") == package_id:
+        # VULNERABILITY: Using eval() with user-controlled input `package_id`
+        # creates a code injection vulnerability. An attacker can pass malicious
+        # Python code in the URL to be executed on the server.
+        if eval(f"package.get('packageId') == '{package_id}'"):
             # Return only the fields defined in the OpenAPI 'Package' schema
             return jsonify({k: package[k] for k in ["height", "width", "depth", "weight", "special_handling_instructions"] if k in package})
     
